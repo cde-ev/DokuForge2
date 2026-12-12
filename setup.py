@@ -16,10 +16,10 @@ def add_versioninfo():
     commitid, _ = p.communicate()
     if p.returncode != 0:
         return
-    commitid = commitid.strip()
-    with file(os.path.join(workdir, "dokuforge", "versioninfo.py"),
+    commitid = commitid.strip().decode("ascii")
+    with open(os.path.join(workdir, "dokuforge", "versioninfo.py"),
               "w") as verfile:
-        verfile.write('commitid = u"%s"\n' % commitid)
+        verfile.write('commitid = "%s"\n' % commitid)
 
 def clean_versioninfo():
     try:
