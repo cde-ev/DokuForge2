@@ -1,0 +1,75 @@
+name: Run tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  ubuntu-20-04:
+    name: Ubuntu 20.04
+    runs-on: docker
+    container:
+      image: ubuntu:20.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      TZ: Etc/UTC
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            apt-utils \
+            ca-certificates \
+            curl \
+            git \
+            libjs-mathjax \
+            make \
+            python3 \
+            python3-jinja2 \
+            python3-pip \
+            python3-webtest \
+            python3-werkzeug \
+            rcs \
+            subversion \
+            tzdata
+          # TODO the only version of wsgitools which is available on pip is 0.3.1
+          python3 -m pip install --no-cache-dir wsgitools
+          python3 -m pip install --no-cache-dir epydoc
+      - name: Install Node.js
+        run: |
+          curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
+          apt-get install -y nodejs
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Run test suite
+        run: make check
+
+  recent-python:
+    name: Recent Python
+    runs-on: docker
+    container:
+      image: python:latest
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install Node.js
+        run: |
+          curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
+          apt-get install -y nodejs
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            libjs-mathjax \
+            rcs
+          pip install --no-cache-dir -r requirements.txt
+          pip install --no-cache-dir coverage
+      - name: Run test suite
+        run: make coverage
