@@ -81,3 +81,10 @@ It will start a webserver on localhost:8800.
 
 For production, run with a WSGI server such as Gunicorn (Debian package: gunicorn):
 DOKUFORGE_CONF=/path/to/dokuforge.conf gunicorn -w 4 dokuforge.wsgi:application
+
+Production CdE df2 VM install:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Place
+- deploy/dokuforge2.conf -> /etc/dokuforge2.conf
+- deploy/dokuforge2.service -> /usr/lib/systemd/system/dokuforge2.conf (for some reason not in /etc)
+
