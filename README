@@ -86,5 +86,9 @@ Production CdE df2 VM install:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Place
 - deploy/dokuforge2.conf -> /etc/dokuforge2.conf
-- deploy/dokuforge2.service -> /usr/lib/systemd/system/dokuforge2.conf (for some reason not in /etc)
+- deploy/dokuforge2.service -> /usr/lib/systemd/system/dokuforge2.service (for some reason not in /etc)
+
+Include deploy/apache-dokuforge2.conf in the apache config.
+
+Make sure the required Apache modules are enabled (`a2enmod proxy proxy_http headers expires`).
 
