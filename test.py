@@ -245,13 +245,12 @@ class DokuforgeWebTests(DfTestCase):
         self.pathconfig = PathConfig()
         self.pathconfig.rootdir = self.tmpdir
         createexample.main(size=self.size, pc=self.pathconfig)
-        self.wsgi_app = buildapp(self.pathconfig)
-        app = validator(self.wsgi_app)
+        app = buildapp(self.pathconfig)
+        app = validator(app)
         self.app = webtest.TestApp(app)
         self.res = None
 
     def tearDown(self):
-        self.wsgi_app.app.close()
         shutil.rmtree(self.tmpdir, True)
 
     def do_login(self, username="bob", password="secret"):
