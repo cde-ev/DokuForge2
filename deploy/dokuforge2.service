@@ -8,11 +8,12 @@ Type=simple
 User=dokuforge2
 Group=dokuforge2
 Environment=DOKUFORGE_CONF=/etc/dokuforge2.conf
-ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:4005 --workers 32 dokuforge.wsgi:application
+
+ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:4005 --pythonpath /usr/local/lib/python3/dist-packages/dokuforge-0.0.0-py3.13.egg --workers 4 dokuforge.wsgi:application
 ExecReload=/bin/kill -s HUP $MAINPID
 
-# 2 * maxworkers (32) + 1 (master) + limitnprocoffset (100) = 165
-LimitNPROC=165
+# 2 * maxworkers (4) + 1 (master) + limitnprocoffset (100) = 109
+LimitNPROC=109
 LimitAS=512M
 LimitDATA=128M
 
