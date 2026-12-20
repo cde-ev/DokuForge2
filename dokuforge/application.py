@@ -33,7 +33,6 @@ import werkzeug.exceptions
 import werkzeug.routing
 import werkzeug.utils
 from werkzeug.wrappers import Request, Response
-from wsgitools.digest import LazyDBAPI2Opener
 
 from dokuforge.academy import Academy
 import dokuforge.common as common
@@ -70,11 +69,22 @@ class SessionHandler:
 
     def __init__(self, db):
         """
-        @param db: a DBAPI2 database that has a sessions table as described
-                in the create_table class variable
+        @param db: a DBAPI2 database (or callable returning one) that has a
+                sessions table as described in the create_table class variable
         """
-        self.db = db
+        if callable(db):
+            self._db_factory = db
+            self._db = None
+        else:
+            self._db_factory = None
+            self._db = db
         self.lastexpire = 0
+
+    @property
+    def db(self):
+        if self._db is None:
+            self._db = self._db_factory()
+        return self._db
 
     def get(self, request):
         """Find a user session.
@@ -149,8 +159,9 @@ class SessionHandler:
             logger.debug("SessionHandler.delete: no cookie to delete")
 
     def close(self):
-        if getattr(self.db, "_dbhandle", True) is not None:
-            self.db.close()
+        if self._db is not None:
+            self._db.close()
+            self._db = None
 
     def expire(self, now=None):
         """Delete old cookies unless there was active expire call within the
@@ -215,8 +226,7 @@ class Application:
         @type pathconfig: PathConfig
         """
         self.sessiondbpath = pathconfig.sessiondbpath
-        sessiondb = LazyDBAPI2Opener(self.connectdb)
-        self.sessionhandler = SessionHandler(sessiondb)
+        self.sessionhandler = SessionHandler(self.connectdb)
         self.userdb = pathconfig.loaduserdb()
         self.acapath = pathconfig.dfdir
         self.templatepath = os.path.join(os.path.dirname(__file__), "templates")

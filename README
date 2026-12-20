@@ -55,13 +55,6 @@ taken from the `requirements.txt` file:
    Ubuntu: python3-webtest
    FreeBSD: www/py-WebTest
    Gentoo: dev-python/webtest
- * wsgitools
-   Required: for using serve_* except serve_debug, not required for simply running DokuForge2 locally
-   Homepage: http://www.subdivi.de/~helmut/wsgitools/
-   Debian/Ubuntu: not packaged
-   FreeBSD: devel/py-wsgitools
-   Gentoo: not packaged
-   Download: http://www.subdivi.de/~helmut/darcs/wsgitools/dist/wsgitools-0.2.2.tar.gz
  * epydoc
    Required: not required for simply running DokuForge2 locally
    Homepage: http://epydoc.sourceforge.net/
@@ -72,7 +65,7 @@ taken from the `requirements.txt` file:
  Short forms for installation:
   * Debian: aptitude install python-werkzeug python-jinja2 rcs python-webtest python-epydoc libjs-mathjax
   * Ubuntu: sudo apt install python3 python-is-python3 rcs libjs-mathjax python3-werkzeug python3-jinja2 python3-webtest
-  * FreeBSD: ... www/py-werkzeug devel/py-Jinja2 www/py-WebTest devel/epydoc devel/py-wsgitools
+  * FreeBSD: ... www/py-werkzeug devel/py-Jinja2 www/py-WebTest devel/epydoc
   * Gentoo: emerge dev-python/werkzeug dev-python/jinja dev-vcs/rcs dev-python/webtest dev-python/epydoc
 
 Configuration:
@@ -82,6 +75,20 @@ A basic data set for testing can be created by invoking python createexample.py.
 
 Running:
 ~~~~~~~~
-The simplest form is
+The simplest form for local testing is
 python -m dokuforge.serve_simple path_to_your_dokuforge.conf
 It will start a webserver on localhost:8800.
+
+For production, run with a WSGI server such as Gunicorn (Debian package: gunicorn):
+DOKUFORGE_CONF=/path/to/dokuforge.conf gunicorn -w 4 dokuforge.wsgi:application
+
+Production CdE df2 VM install:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Place
+- deploy/dokuforge2.conf -> /etc/dokuforge2.conf
+- deploy/dokuforge2.service -> /usr/lib/systemd/system/dokuforge2.service (for some reason not in /etc)
+
+Include deploy/apache-dokuforge2.conf in the apache config.
+
+Make sure the required Apache modules are enabled (`a2enmod proxy proxy_http headers expires`).
+
