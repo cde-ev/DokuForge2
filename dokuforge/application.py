@@ -148,6 +148,10 @@ class SessionHandler:
         else:
             logger.debug("SessionHandler.delete: no cookie to delete")
 
+    def close(self):
+        if getattr(self.db, "_dbhandle", True) is not None:
+            self.db.close()
+
     def expire(self, now=None):
         """Delete old cookies unless there was active expire call within the
         last hit_interval seconds.
@@ -199,7 +203,7 @@ class TemporaryRequestRedirect(werkzeug.exceptions.HTTPException,
         werkzeug.routing.RoutingException.__init__(self, new_url)
         self.new_url = new_url
 
-    def get_response(self, environ):
+    def get_response(self, environ=None, scope=None):
         return werkzeug.utils.redirect(self.new_url, self.code)
 
 class IdentifierConverter(werkzeug.routing.BaseConverter):
@@ -322,6 +326,9 @@ class Application:
             rule("/docs/<identifier:academy>/<identifier:course>/<int:page>/<int:blob>/!delete",
                  methods=("POST",), endpoint="blobdelete"),
         ], converters=dict(identifier=IdentifierConverter))
+
+    def close(self):
+        self.sessionhandler.close()
 
     def connectdb(self):
         """Connect to the session database and create missing tables."""
